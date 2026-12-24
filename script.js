@@ -53,50 +53,47 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const byId = id => ITEMS.find(i => String(i.id) === String(id));
 const key = it => String(it.id);
 
-// ===== Drawings (shown when an item has no photo) =====
+// ===== Fashion sketches (shown when an item has no photo) =====
+// Fine gold line drawings, lightly tinted with the piece's colour.
 function drawing(it) {
-  if (it.kind === 'Gowns') {
-    const w = it.width || 1, L = Math.round(60 - 44 * w), R = Math.round(60 + 44 * w);
-    return `<svg viewBox="0 0 120 160" aria-hidden="true">
-      <rect x="58.5" y="4" width="3" height="16" fill="#cea53c"/>
-      <path d="M47 26 Q60 20 73 26 L70 64 Q60 68 50 64 Z" fill="${esc(it.color)}" stroke="#00000014"/>
-      <path d="M47 26 Q54 34 60 31 Q66 34 73 26" fill="none" stroke="#cea53c" stroke-width="1.4"/>
-      <path d="M50 64 Q60 68 70 64 L${R} 156 Q60 160 ${L} 156 Z" fill="${esc(it.color)}" stroke="#00000014"/>
-      <path d="M60 67 L70 64 L${R} 156 Q74 159 60 159 Z" fill="#000" opacity=".12"/>
-      <path d="M49 61 Q60 66 71 61 L71 66 Q60 71 49 66 Z" fill="#cea53c"/></svg>`;
+  const c = esc(it.color || '#e6cfa4');
+  const line = 'fill="none" stroke="#92681a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"';
+  const tint = `fill="${c}" fill-opacity=".55"`;
+  const hanger = '<path d="M60 6v6M52 14q8-6 16 0" fill="none" stroke="#92681a" stroke-width="1.1" stroke-linecap="round"/>';
+  if (it.kind === 'Suits') {
+    return `<svg viewBox="0 0 120 160" aria-hidden="true">${hanger}
+      <path d="M38 22l12-4 10 30 10-30 12 4 8 6 4 116H26l4-116z" ${tint}/>
+      <path d="M38 22l12-4 10 30 10-30 12 4 8 6 4 116H26l4-116z" ${line}/>
+      <path d="M50 18l10 30 10-30M60 48v96M50 18l-6 30 8 14M70 18l6 30-8 14M30 28l-6 70M90 28l6 70" ${line}/>
+      <path d="M56 22h8l-1 14h-6z" fill="${esc(it.tie || '#1d1a22')}" opacity=".8"/>
+      <circle cx="60" cy="96" r="1.6" fill="#92681a"/><circle cx="60" cy="110" r="1.6" fill="#92681a"/></svg>`;
+  }
+  if (it.kind === 'Barong') {
+    return `<svg viewBox="0 0 120 160" aria-hidden="true">${hanger}
+      <path d="M44 20q8 6 16 6t16-6l18 8 12 52-12 4-8-32v94H34V52l-8 32-12-4 12-52z" ${tint}/>
+      <path d="M44 20q8 6 16 6t16-6l18 8 12 52-12 4-8-32v94H34V52l-8 32-12-4 12-52z" ${line}/>
+      <path d="M60 26v62M50 34q-6 8 0 16t0 16M70 34q6 8 0 16t0 16M38 128h44M38 134h44" ${line}/></svg>`;
+  }
+  if (it.kind === 'Pageant' && it.style === 'terno') {
+    return `<svg viewBox="0 0 120 160" aria-hidden="true">${hanger}
+      <path d="M48 22q12-5 24 0l-2 40q-10 5-20 0z" ${tint}/><path d="M50 62q10 5 20 0l26 92q-36 6-72 0z" ${tint}/>
+      <path d="M48 22q12-5 24 0l-2 40q-10 5-20 0zM50 62q10 5 20 0l26 92q-36 6-72 0z" ${line}/>
+      <path d="M48 24q-16-12-28 6 14 4 28 2M72 24q16-12 28 6-14 4-28 2M56 66l-10 86M64 66l10 86" ${line}/></svg>`;
   }
   if (it.kind === 'Pageant') {
-    const sleeves = it.style === 'terno'
-      ? `<path d="M47 28 Q32 16 22 34 Q34 38 48 36 Z M73 28 Q88 16 98 34 Q86 38 72 36 Z" fill="${esc(it.color)}" stroke="#cea53c" stroke-width="1.4"/>`
-      : '';
-    const skirt = it.style === 'terno'
-      ? `<path d="M50 64 Q60 68 70 64 L96 156 Q60 160 24 156 Z" fill="${esc(it.color)}" stroke="#00000014"/><path d="M60 67 L70 64 L96 156 Q74 159 60 159 Z" fill="#000" opacity=".1"/>`
-      : `<path d="M50 64 Q60 68 70 64 Q74 110 66 128 L88 158 Q60 162 32 158 L54 128 Q46 110 50 64 Z" fill="${esc(it.color)}" stroke="#00000014"/><path d="M60 67 L70 64 Q74 110 66 128 L88 158 Q74 161 60 161 Z" fill="#000" opacity=".12"/>`;
     return `<svg viewBox="0 0 120 160" aria-hidden="true">
-      <path d="M60 2 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4Z" fill="#cea53c"/>
-      ${sleeves}
-      <path d="M47 26 Q60 20 73 26 L70 64 Q60 68 50 64 Z" fill="${esc(it.color)}" stroke="#00000014"/>
-      ${skirt}
-      <g fill="#fff" opacity=".85"><circle cx="55" cy="40" r="1.2"/><circle cx="64" cy="48" r="1.2"/><circle cx="58" cy="80" r="1.4"/><circle cx="64" cy="100" r="1.2"/><circle cx="54" cy="120" r="1.2"/><circle cx="66" cy="140" r="1.4"/><circle cx="48" cy="150" r="1.2"/></g>
-      <path d="M49 61 Q60 66 71 61 L71 66 Q60 71 49 66 Z" fill="#cea53c"/></svg>`;
+      <path d="M60 4l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#cea53c"/>
+      <path d="M48 22q12-5 24 0l-2 40q-10 5-20 0z" ${tint}/><path d="M50 62q10 5 20 0 4 40-4 62l22 30q-26 6-56 0l22-30q-8-22-4-62z" ${tint}/>
+      <path d="M48 22q12-5 24 0l-2 40q-10 5-20 0zM50 62q10 5 20 0 4 40-4 62l22 30q-26 6-56 0l22-30q-8-22-4-62z" ${line}/>
+      <path d="M50 22l10 12 10-12M54 124h12M60 70v54" ${line}/>
+      <g fill="#cea53c"><circle cx="56" cy="44" r=".9"/><circle cx="64" cy="50" r=".9"/><circle cx="58" cy="86" r=".9"/><circle cx="62" cy="104" r=".9"/><circle cx="50" cy="146" r=".9"/><circle cx="70" cy="142" r=".9"/></g></svg>`;
   }
-  if (it.kind === 'Suits') {
-    return `<svg viewBox="0 0 120 160" aria-hidden="true">
-      <rect x="58.5" y="4" width="3" height="16" fill="#cea53c"/>
-      <path d="M30 30 L50 22 L60 56 L70 22 L90 30 L96 150 L24 150 Z" fill="${esc(it.color)}" stroke="#00000018"/>
-      <path d="M60 150 L60 56 L70 22 L90 30 L96 150 Z" fill="#000" opacity=".12"/>
-      <path d="M50 22 L60 56 L70 22 Z" fill="#fffdf7"/>
-      <path d="M53 26 L60 52 L52 84 L44 32 Z M67 26 L60 52 L68 84 L76 32 Z" fill="#000" opacity=".2"/>
-      <path d="M57 28 L63 28 L64 54 L60 60 L56 54 Z" fill="${esc(it.tie || "#1d1a22")}"/>
-      <path d="M78 46 h8" stroke="#cea53c" stroke-width="2"/>
-      <circle cx="60" cy="98" r="2.5" fill="#cea53c"/><circle cx="60" cy="114" r="2.5" fill="#cea53c"/></svg>`;
-  }
-  return `<svg viewBox="0 0 120 160" aria-hidden="true">
-    <rect x="58.5" y="4" width="3" height="16" fill="#cea53c"/>
-    <path d="M32 30 L52 22 Q60 30 68 22 L88 30 L104 92 L92 96 L88 70 L90 150 L30 150 L32 70 L28 96 L16 92 Z" fill="${esc(it.color)}" stroke="#d9cbb2" stroke-width="1.5"/>
-    <path d="M60 150 L60 30 Q64 28 68 22 L88 30 L104 92 L92 96 L88 70 L90 150 Z" fill="#000" opacity=".06"/>
-    <path d="M60 30 L60 100" stroke="#cea53c" stroke-width="1.2"/>
-    <path d="M48 40 q6 8 0 16 q-6 8 0 16 M72 40 q-6 8 0 16 q6 8 0 16 M38 120 h44 M38 128 h44" stroke="#cea53c" stroke-width="1.2" fill="none"/></svg>`;
+  // Gowns
+  const w = it.width || 1, L = Math.round(60 - 46 * w), R = Math.round(60 + 46 * w);
+  return `<svg viewBox="0 0 120 160" aria-hidden="true">${hanger}
+    <path d="M48 22q12-5 24 0l-2 40q-10 5-20 0z" ${tint}/><path d="M50 62q10 5 20 0l${R - 70} 92q-${(R - L) / 2} 7-${R - L} 0z" ${tint}/>
+    <path d="M48 22q12-5 24 0l-2 40q-10 5-20 0zM50 62q10 5 20 0l${R - 70} 92q-${(R - L) / 2} 7-${R - L} 0z" ${line}/>
+    <path d="M48 24q6 8 12 6 6 2 12-6M50 62q10 5 20 0M56 68q-4 40-14 84M64 68q4 40 14 84M60 66v88" ${line}/></svg>`;
 }
 const picture = it => it.photo ? `<img src="${esc(it.photo)}" alt="${esc(it.name)}" loading="lazy">` : drawing(it);
 
@@ -139,13 +136,14 @@ function renderGrid() {
         <h3>${esc(it.name)}</h3>
         <p>${esc(it.desc)}</p>
         <div class="card-foot">
-          <span class="price">${peso(it.price)}${perRental(it.price)}</span>
+          <span class="price${it.price == null ? ' req' : ''}">${peso(it.price)}${perRental(it.price)}</span>
           <button type="button" class="add" data-id="${esc(it.id)}" aria-pressed="${on}">${on ? 'On your list' : 'Add to list'}</button>
         </div>
       </div>
     </article>`;
   }).join('');
   $('shown').textContent = list.length;
+  document.querySelectorAll('[data-count]').forEach(el => { el.textContent = ITEMS.filter(it => it.kind === el.dataset.count).length; });
   $('empty').hidden = list.length > 0;
 }
 

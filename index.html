@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Christian Paculan Philippines — Gown, Suit &amp; Pageant Wear</title>
   <meta name="description" content="Christian Paculan: rent ball gowns, pageant gowns, suits, tuxedos and barong for weddings, debuts, proms, pageants and galas.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#faf7f2">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,10 +28,10 @@
         <a href="#pageant">Pageant &amp; custom</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQ</a>
-        <a href="#book" class="btn btn-gold btn-sm">Book a fitting</a>
+        <a href="#book" class="btn btn-gold btn-sm nav-cta">Book a fitting</a>
       </nav>
       <a href="#book" class="list-btn" aria-label="Fitting list">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4h10l1 4H6l1-4Zm-1 4h12v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V8Zm4 3v1a2 2 0 0 0 4 0v-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="ic"><path d="M5.5 8h13l-1 12.5h-11L5.5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
         <span class="badge" id="navCount">0</span>
       </a>
       <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links">
@@ -44,17 +44,17 @@
   <section class="hero" id="top">
     <div class="hero-inner">
       <div class="hero-text">
-        <p class="eyebrow">Gowns · Suits · Barong · Pageant</p>
-        <h1>Dressed for your <em>moment</em>, without buying the gown.</h1>
-        <p class="lead">Couture by Christian Paculan — ball gowns, pageant wear, tuxedos and barong for weddings, debuts, proms and galas — fitted to you, cleaned and steamed, ready on the day.</p>
+        <p class="eyebrow">Couture rental &amp; made to order</p>
+        <h1>Dressed for your <em>moment</em>.</h1>
+        <p class="lead">Ball gowns, pageant wear, tuxedos and barong by Christian Paculan — fitted to you, cleaned and steamed, ready for your wedding, debut, prom or gala.</p>
         <div class="hero-actions">
-          <a href="#catalogue" class="btn btn-gold">Browse the collection</a>
+          <a href="#catalogue" class="btn btn-gold">Explore the collection</a>
           <a href="#book" class="btn btn-ghost">Book a fitting</a>
         </div>
         <ul class="perks">
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>Cleaning included</li>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>Basic alterations free</li>
-          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" /></svg>Fitting by appointment</li>
+          <li><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.8 1.4 5.9L12 16l-5 3 1.4-5.9L4 9.3l5.8-.7L12 3Z"/></svg>Couture quality</li>
+          <li><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 7h16M7 7l1.2 12h7.6L17 7M10 7V5h4v2"/></svg>Cleaning included</li>
+          <li><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 4l12 12M6 20l4-4M14 8l4-4M4 6l2-2 4 4-2 2zM14 16l2-2 4 4-2 2z"/></svg>Free basic alterations</li>
         </ul>
       </div>
 
@@ -62,7 +62,7 @@
         <div class="hero-photo">
           <img id="heroImg" src="images/red-feather-gown-stage.jpg" alt="A pageant contestant on stage wearing the red feather couture gown" width="960" height="1200" fetchpriority="high">
         </div>
-        <figcaption class="hero-tag">
+        <figcaption class="hero-cap">
           <span class="tag-k">From the atelier</span>
           <strong data-setting="hero_caption_title">Red feather couture gown</strong>
           <span data-setting="hero_caption_sub">On the pageant stage</span>
@@ -71,23 +71,34 @@
     </div>
   </section>
 
+  <!-- Services strip -->
+  <div class="strip" aria-hidden="true">
+    <div class="strip-inner">
+      <span>Rental</span><i></i><span>Made to order</span><i></i><span>Pageant couture</span><i></i><span>Alterations</span><i></i><span>Entourage sets</span>
+    </div>
+  </div>
+
   <!-- Category tiles -->
   <section class="cats wrap" aria-label="Shop by category">
     <button type="button" class="cat" data-cat="Gowns">
-      <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M24 10 Q30 7 36 10 L35 28 Q30 30 25 28 Z M25 28 Q30 30 35 28 L50 66 Q30 70 10 66 Z"/></svg>
-      <span>Gowns</span>
-    </button>
-    <button type="button" class="cat" data-cat="Suits">
-      <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M14 14 L24 10 L30 28 L36 10 L46 14 L49 66 L11 66 Z M24 10 L30 28 L36 10"/></svg>
-      <span>Suits</span>
-    </button>
-    <button type="button" class="cat" data-cat="Barong">
-      <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M16 14 L26 10 Q30 14 34 10 L44 14 L52 42 L46 44 L44 32 L45 66 L15 66 L16 32 L14 44 L8 42 Z M30 14 V46"/></svg>
-      <span>Barong</span>
+      <span class="cat-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 6h8M20 6l-1.5 10h11L28 6M18.5 16 24 19l5.5-3M18.5 16 11 42h26l-7.5-26M24 19v23"/></svg></span>
+      <span class="cat-name">Gowns</span>
+      <span class="cat-meta"><span data-count="Gowns">0</span> pieces</span>
     </button>
     <button type="button" class="cat" data-cat="Pageant">
-      <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 4 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z M24 20 Q30 17 36 20 L34 36 Q30 38 26 36 Z M26 36 Q30 38 34 36 L42 66 Q30 69 18 66 Z"/></svg>
-      <span>Pageant</span>
+      <span class="cat-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l1.5 3.5L29 8l-3.5 1.5L24 13l-1.5-3.5L19 8l3.5-1.5zM20 15h8l-.5 9 3.5 9-3 9h-8l-3-9 3.5-9z"/></svg></span>
+      <span class="cat-name">Pageant</span>
+      <span class="cat-meta"><span data-count="Pageant">0</span> pieces</span>
+    </button>
+    <button type="button" class="cat" data-cat="Suits">
+      <span class="cat-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 7l7 13 7-13M17 7l-7 4 2 31h24l2-31-7-4M24 20v22M21 9l3 4 3-4M20 30h0M24 28v0"/></svg></span>
+      <span class="cat-name">Suits</span>
+      <span class="cat-meta"><span data-count="Suits">0</span> pieces</span>
+    </button>
+    <button type="button" class="cat" data-cat="Barong">
+      <span class="cat-ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 7c1.5 2 3 3 5 3s3.5-1 5-3l9 4 4 15-5 1.5-2-7.5V42H13V20l-2 7.5L6 26l4-15zM24 10v14M20 14c2 2 2 5 0 7M28 14c-2 2-2 5 0 7"/></svg></span>
+      <span class="cat-name">Barong</span>
+      <span class="cat-meta"><span data-count="Barong">0</span> pieces</span>
     </button>
   </section>
 
@@ -96,7 +107,7 @@
     <section id="catalogue" class="section wrap">
       <div class="sec-head">
         <p class="eyebrow">The collection</p>
-        <h2>Find your look</h2>
+        <h2>Find your <em>look</em></h2>
         <p class="muted"><span id="shown">0</span> pieces · prices are for a 3-day rental, cleaning included</p>
       </div>
 
@@ -126,7 +137,7 @@
       <div class="wrap pageant-inner">
         <div class="pageant-text">
           <p class="eyebrow">Pageant &amp; custom work</p>
-          <h2>Gowns made for the stage</h2>
+          <h2>Gowns made <em>for the stage</em></h2>
           <p>Christian Paculan creates evening gowns, long gowns and national costumes for contestants in local, national and international pageants. Rent a stage-ready piece from the collection, or book a consultation for a gown made to your measurements and your theme.</p>
           <ul class="checks">
             <li>Evening gowns and long gowns with hand-beading</li>
@@ -139,16 +150,9 @@
           </div>
           <p class="note" data-setting="pageant_credits">[ADD REAL PAGEANT CREDITS HERE — e.g. which contestants and pageants wore his gowns]</p>
         </div>
-        <div class="pageant-art" aria-hidden="true">
-          <svg viewBox="0 0 320 360">
-            <path d="M160 12 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6Z" fill="#cea53c"/>
-            <path d="M134 74 Q160 64 186 74 L182 150 Q160 158 138 150 Z" fill="#d4ae4e"/>
-            <path d="M138 150 Q160 158 182 150 Q210 250 232 350 L88 350 Q110 250 138 150 Z" fill="#d4ae4e"/>
-            <path d="M160 156 L182 150 Q210 250 232 350 L160 350 Z" fill="#92681a" opacity=".25"/>
-            <path d="M134 74 Q104 60 86 92 Q110 96 136 92 Z M186 74 Q216 60 234 92 Q210 96 184 92 Z" fill="#f3e4b4" stroke="#cea53c" stroke-width="2"/>
-            <g fill="#fff8e1"><circle cx="150" cy="110" r="2"/><circle cx="170" cy="120" r="2"/><circle cx="160" cy="200" r="2.5"/><circle cx="140" cy="250" r="2"/><circle cx="185" cy="270" r="2"/><circle cx="160" cy="310" r="2.5"/><circle cx="120" cy="320" r="2"/><circle cx="205" cy="325" r="2"/></g>
-          </svg>
-        </div>
+        <figure class="pageant-art">
+          <img src="images/red-feather-gown.jpg" alt="The red feather couture gown on display at the Christian Paculan shop" width="900" height="1200" loading="lazy">
+        </figure>
       </div>
     </section>
 
@@ -156,13 +160,13 @@
     <section id="how" class="section wrap">
       <div class="sec-head center">
         <p class="eyebrow">Simple from start to finish</p>
-        <h2>How renting works</h2>
+        <h2>How renting <em>works</em></h2>
       </div>
       <ol class="steps">
-        <li><span class="num">1</span><h3>Pick your looks</h3><p>Add up to five pieces to your fitting list.</p></li>
-        <li><span class="num">2</span><h3>Book a fitting</h3><p>Visit 2–4 weeks before your event. We pin any alterations.</p></li>
-        <li><span class="num">3</span><h3>Pick up, steamed</h3><p>Collect 1–2 days before. A refundable deposit holds the piece.</p></li>
-        <li><span class="num">4</span><h3>Return as is</h3><p>No washing needed. Your deposit comes back after inspection.</p></li>
+        <li><span class="num">I</span><h3>Pick your looks</h3><p>Add up to five pieces to your fitting list.</p></li>
+        <li><span class="num">II</span><h3>Book a fitting</h3><p>Visit 2–4 weeks before your event. We pin any alterations.</p></li>
+        <li><span class="num">III</span><h3>Pick up, steamed</h3><p>Collect 1–2 days before. A refundable deposit holds the piece.</p></li>
+        <li><span class="num">IV</span><h3>Return as is</h3><p>No washing needed. Your deposit comes back after inspection.</p></li>
       </ol>
     </section>
 
@@ -234,20 +238,33 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="wrap footer-inner">
-      <div>
+      <div class="f-brand">
         <a href="#top" class="brand brand-light"><img src="images/logo-gold-light.png" alt="Christian Paculan Philippines" class="logo logo-lg" width="1400" height="524"></a>
         <p>Couture gowns, suits, barong and pageant wear — for rent and made to order.</p>
       </div>
       <div>
-        <h4>Visit</h4>
+        <h4>Explore</h4>
+        <ul class="f-links">
+          <li><a href="#catalogue">Collection</a></li>
+          <li><a href="#pageant">Pageant &amp; custom</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#book">Book a fitting</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Visit the atelier</h4>
         <p><span data-setting="address">[YOUR ADDRESS]</span><br><span data-setting="hours">Tue–Sun, 10am–7pm · by appointment</span></p>
       </div>
       <div>
         <h4>Contact</h4>
-        <p>Mobile / Viber: <span data-setting="phone">[YOUR NUMBER]</span><br>Facebook &amp; Instagram: <span data-setting="social">[YOUR HANDLE]</span></p>
+        <p>Mobile / Viber<br><span data-setting="phone">[YOUR NUMBER]</span></p>
+        <p>Facebook &amp; Instagram<br><span data-setting="social">[YOUR HANDLE]</span></p>
       </div>
     </div>
-    <p class="copy wrap">© <span id="year"></span> Christian Paculan Philippines · <a href="admin.html" class="owner-link">Owner login</a></p>
+    <div class="wrap copy">
+      <span>© <span id="year"></span> Christian Paculan Philippines</span>
+      <a href="admin.html" class="owner-link">Owner login</a>
+    </div>
   </footer>
 
   <!-- Quick view -->

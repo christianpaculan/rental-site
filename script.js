@@ -128,6 +128,7 @@ function renderGrid() {
       <button type="button" class="card-pic" data-view="${esc(it.id)}" style="background:${esc(it.bg)}" aria-label="Quick view: ${esc(it.name)}">
         <span class="tag">${esc(it.occasion)}</span>
         ${it.rented ? '<span class="tag out">Booked this week</span>' : ''}
+        ${(it.photoIds || []).length > 1 ? `<span class="photos-n"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="1"/><path d="M7 3h14v14"/></svg>${it.photoIds.length}</span>` : ''}
         ${picture(it)}
         <span class="view">Quick view</span>
       </button>
@@ -200,12 +201,56 @@ function setFilter(key, val) {
 
 // ===== Quick view =====
 let quickId = null;
+function galleryHTML(urls, it) {
+  const slides = urls.map((u, i) => `<div class="g-slide">${u ? `<img src="${esc(u)}" alt="${esc(it.name)}, photo ${i + 1} of ${urls.length}"${i ? ' loading="lazy"' : ''}>` : '<span class="g-wait">Loading photo…</span>'}</div>`).join('');
+  const many = urls.length > 1;
+  return `<div class="gal" id="qGal" tabindex="0" aria-label="Photos of ${esc(it.name)}">${slides}</div>
+    ${many ? `<button type="button" class="g-nav g-prev" data-g="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" class="ic"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="g-nav g-next" data-g="1" aria-label="Next photo"><svg viewBox="0 0 24 24" class="ic"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="g-count" id="qCount">1 / ${urls.length}</div>` : ''}`;
+}
+function thumbsHTML(urls) {
+  if (urls.length < 2) return '';
+  return urls.map((u, i) => `<button type="button" class="g-th${i === 0 ? ' on' : ''}" data-gi="${i}" aria-label="Show photo ${i + 1}">${u ? `<img src="${esc(u)}" alt="">` : ''}</button>`).join('');
+}
+let galUrls = [];
+function galGo(i) {
+  const g = $('qGal'); if (!g || !galUrls.length) return;
+  i = (i + galUrls.length) % galUrls.length;
+  g.scrollTo({ left: i * g.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function galIndex() { const g = $('qGal'); return g ? Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) : 0; }
+function galSync() {
+  const i = galIndex();
+  if ($('qCount')) $('qCount').textContent = `${i + 1} / ${galUrls.length}`;
+  document.querySelectorAll('#qThumbs .g-th').forEach((b, k) => b.classList.toggle('on', k === i));
+}
+function drawGallery(it) {
+  $('qPic').innerHTML = galUrls.some(Boolean) ? galleryHTML(galUrls, it) : drawing(it);
+  $('qThumbs').innerHTML = thumbsHTML(galUrls);
+  const g = $('qGal');
+  if (g) g.addEventListener('scroll', () => { clearTimeout(g._t); g._t = setTimeout(galSync, 60); }, { passive: true });
+}
+
 function openQuick(id) {
   const it = byId(id);
   if (!it) return;
   quickId = id;
   $('qPic').style.background = it.bg;
-  $('qPic').innerHTML = picture(it);
+  galUrls = it.photoIds && it.photoIds.length > 1 ? it.photoIds.map((x, i) => (i === 0 ? it.photo : null)) : (it.photo ? [it.photo] : []);
+  drawGallery(it);
+  // load the other photos only now, when the piece is opened
+  const db = window.getDB && window.getDB();
+  if (db && it.photoIds && it.photoIds.length > 1) {
+    Promise.all(it.photoIds.map((pid, i) => (i === 0 && it.photo ? it.photo : db.getPhoto(pid)))).then(urls => {
+      if (quickId !== id) return;
+      const at = galIndex();
+      galUrls = urls.map(u => u || '');
+      drawGallery(it);
+      const g = $('qGal'); if (g && at) g.scrollLeft = at * g.clientWidth;
+      galSync();
+    });
+  }
   $('qKind').textContent = it.kind;
   $('qName').textContent = it.name;
   $('qPrice').textContent = it.price == null ? 'Price on request' : `${peso(it.price)} / 3 days`;
@@ -250,6 +295,17 @@ document.addEventListener('click', e => {
 });
 
 $('qAdd').addEventListener('click', () => toggle(quickId));
+$('quick').addEventListener('click', e => {
+  const nav = e.target.closest('[data-g]');
+  if (nav) return galGo(galIndex() + Number(nav.dataset.g));
+  const th = e.target.closest('[data-gi]');
+  if (th) return galGo(Number(th.dataset.gi));
+});
+$('quick').addEventListener('keydown', e => {
+  if (galUrls.length < 2) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); galGo(galIndex() + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); galGo(galIndex() - 1); }
+});
 $('qClose').addEventListener('click', closeQuick);
 $('quick').addEventListener('click', e => { if (e.target === $('quick')) closeQuick(); });
 $('quick').addEventListener('close', () => { quickId = null; });

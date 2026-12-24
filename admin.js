@@ -11,8 +11,10 @@
   let pieces = [];
   let requests = [];
   let editing = null;        // piece being edited (null = new)
-  let pendingPhoto = null;   // shrunk photo (data URL) waiting to be saved
-  let removePhoto = false;
+  // Photos of the piece being edited, in order. Each: { id } (already saved) or { data } (new, not saved yet), plus url to show.
+  let gallery = [];
+  let selected = 0;
+  const MAX_PHOTOS = 10;
   let heroPhoto = null;      // shrunk main photo (data URL)
 
   // ---------- small helpers ----------
@@ -129,7 +131,7 @@
         <div class="p-thumb" style="background:${esc(p.bg)}">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="" loading="lazy">` : silhouette(p.kind, p.color)}</div>
         <div>
           <div class="p-name">${esc(p.name)}</div>
-          <div class="p-meta">${esc(p.kind)} · ${esc(p.occasion)}${p.sizes ? ' · ' + esc(p.sizes) : ''} · <strong>${esc(peso(p.price))}</strong></div>
+          <div class="p-meta">${esc(p.kind)} · ${esc(p.occasion)}${p.sizes ? ' · ' + esc(p.sizes) : ''} · <strong>${esc(peso(p.price))}</strong>${(p.photo_ids || []).length > 1 ? ` · <span class="p-count">${p.photo_ids.length} photos</span>` : ''}</div>
           <div class="p-badges">
             ${p.visible ? '' : '<span class="b b-grey">Hidden</span>'}
             ${p.featured ? '<span class="b">Featured</span>' : ''}
@@ -166,7 +168,7 @@
     if (!ok) return;
     try { await db.deleteProduct(p.id); }
     catch (err) { return toast('Could not delete: ' + err.message); }
-    if (p.photo_id) db.deletePhoto(p.photo_id).catch(() => {});
+    (p.photo_ids || []).filter(x => !String(x).startsWith('url:')).forEach(x => db.deletePhoto(x).catch(() => {}));
     pieces = pieces.filter(x => x.id !== p.id); renderPieces();
     toast('Piece deleted');
   }
@@ -182,12 +184,48 @@
   });
 
   // ---------- editor ----------
-  function setPreview(url, kind, color) {
-    $('ePreview').innerHTML = url ? `<img src="${esc(url)}" alt="Photo preview">` : silhouette(kind, color);
-    $('eRemovePhoto').hidden = !url;
+  function renderGallery() {
+    const kind = $('eKind').value, color = $('eColor').value;
+    if (selected >= gallery.length) selected = Math.max(0, gallery.length - 1);
+    const cur = gallery[selected];
+    $('ePreview').innerHTML = cur
+      ? `<img src="${esc(cur.url)}" alt="Photo ${selected + 1} of ${gallery.length}">`
+      : silhouette(kind, color);
+    $('eThumbs').innerHTML = gallery.map((g, i) => `
+      <button type="button" class="e-th ${i === selected ? 'sel' : ''}" data-th="${i}" aria-label="Photo ${i + 1}${i === 0 ? ', main photo' : ''}">
+        ${g.url ? `<img src="${esc(g.url)}" alt="">` : ''}
+        ${i === 0 ? '<span class="cover">Main</span>' : ''}
+      </button>`).join('') + (gallery.length ? `
+      <div class="e-tools" style="grid-column:1/-1">
+        <button type="button" data-move="-1" ${selected === 0 ? 'disabled' : ''} aria-label="Move photo left">◀ Move</button>
+        <button type="button" data-move="1" ${selected >= gallery.length - 1 ? 'disabled' : ''} aria-label="Move photo right">Move ▶</button>
+        <button type="button" data-main ${selected === 0 ? 'disabled' : ''}>Make main</button>
+        <button type="button" class="danger" data-remove-photo>Remove</button>
+      </div>` : '');
+    $('ePhoto').disabled = gallery.length >= MAX_PHOTOS;
   }
+  $('eThumbs').addEventListener('click', e => {
+    const th = e.target.closest('[data-th]');
+    if (th) { selected = Number(th.dataset.th); return renderGallery(); }
+    const mv = e.target.closest('[data-move]');
+    if (mv) {
+      const to = selected + Number(mv.dataset.move);
+      if (to < 0 || to >= gallery.length) return;
+      [gallery[selected], gallery[to]] = [gallery[to], gallery[selected]]; selected = to; return renderGallery();
+    }
+    if (e.target.closest('[data-main]')) { gallery.unshift(gallery.splice(selected, 1)[0]); selected = 0; return renderGallery(); }
+    if (e.target.closest('[data-remove-photo]')) { gallery.splice(selected, 1); return renderGallery(); }
+  });
+  async function loadGallery(p) {
+    const ids = db.photoIdsOf(p || {});
+    gallery = ids.map((id, i) => ({ id, url: i === 0 ? p.photo_url : null }));
+    selected = 0; renderGallery();
+    await Promise.all(gallery.map(async g => { if (!g.url) g.url = await db.getPhoto(g.id); }));
+    if (editing === p) renderGallery();
+  }
+
   function openEditor(p) {
-    editing = p || null; pendingPhoto = null; removePhoto = false;
+    editing = p || null;
     $('eTitle').textContent = p ? 'Edit piece' : 'Add a piece';
     $('eName').value = p?.name || '';
     $('eKind').value = p?.kind || 'Gowns';
@@ -204,26 +242,24 @@
     $('eDelete').hidden = !p;
     $('eError').hidden = true;
     $('ePhoto').value = '';
-    setPreview(p?.photo_url, $('eKind').value, $('eColor').value);
+    loadGallery(p);
     $('editor').showModal();
     setTimeout(() => $('eName').focus(), 50);
   }
   $('addPiece').addEventListener('click', () => openEditor(null));
   $('eClose').addEventListener('click', () => $('editor').close());
   $('eDelete').addEventListener('click', () => { const p = editing; $('editor').close(); deletePiece(p); });
-  for (const id of ['eKind', 'eColor']) $(id).addEventListener('input', () => {
-    if (!pendingPhoto && (removePhoto || !editing?.photo_url)) setPreview(null, $('eKind').value, $('eColor').value);
-  });
+  for (const id of ['eKind', 'eColor']) $(id).addEventListener('input', () => { if (!gallery.length) renderGallery(); });
   $('ePhoto').addEventListener('change', async () => {
-    const f = $('ePhoto').files[0]; if (!f) return;
-    try {
-      pendingPhoto = await resizeImage(f); removePhoto = false;
-      setPreview(pendingPhoto);
-    } catch (err) { toast(err.message); }
-  });
-  $('eRemovePhoto').addEventListener('click', () => {
-    pendingPhoto = null; removePhoto = true; $('ePhoto').value = '';
-    setPreview(null, $('eKind').value, $('eColor').value);
+    const files = [...$('ePhoto').files].slice(0, MAX_PHOTOS - gallery.length);
+    $('ePhoto').value = '';
+    if (!files.length) return;
+    toast(files.length > 1 ? `Preparing ${files.length} photos…` : 'Preparing photo…');
+    for (const f of files) {
+      try { const data = await resizeImage(f); gallery.push({ data, url: data }); }
+      catch (err) { toast(err.message); }
+    }
+    selected = gallery.length - 1; renderGallery();
   });
 
   $('pieceForm').addEventListener('submit', async e => {
@@ -247,11 +283,17 @@
     };
     const btn = $('eSave'); busy(btn, true, 'Saving…');
     try {
-      const oldPhotoId = editing?.photo_id || null;
-      if (pendingPhoto) { row.photo_id = await db.savePhoto(pendingPhoto); row.photo_url = null; }
-      else if (removePhoto) { row.photo_id = null; row.photo_url = null; }
+      const before = db.photoIdsOf(editing || {});
+      const ids = [];
+      let n = 0, total = gallery.filter(g => g.data).length;
+      for (const g of gallery) {
+        if (g.data) { busy(btn, true, `Saving photo ${++n} of ${total}…`); g.id = await db.savePhoto(g.data); delete g.data; }
+        ids.push(g.id);
+      }
+      busy(btn, true, 'Saving…');
+      row.photo_ids = ids;
       const saved = await db.saveProduct(editing ? editing.id : null, row);
-      if (oldPhotoId && (pendingPhoto || removePhoto)) db.deletePhoto(oldPhotoId).catch(() => {});
+      before.filter(x => !ids.includes(x) && !String(x).startsWith('url:')).forEach(x => db.deletePhoto(x).catch(() => {}));
       if (editing) pieces = pieces.map(x => x.id === editing.id ? saved : x);
       else pieces.unshift(saved);
       pieces.sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100));

@@ -169,10 +169,10 @@
       <div class="e-grid">
         <div class="e-photo">
           <div class="e-preview" id="ePreview"><span>No photo yet</span></div>
-          <label class="btn btn-ghost btn-sm e-upload" for="ePhoto">Choose photo</label>
-          <input id="ePhoto" type="file" accept="image/*" class="sr-only">
-          <button type="button" class="a-link" id="eRemovePhoto" hidden>Remove photo</button>
-          <p class="muted small-note">Photos are resized automatically. Portrait photos look best.</p>
+          <div class="e-thumbs" id="eThumbs" aria-label="Photos of this piece"></div>
+          <label class="btn btn-ghost btn-sm e-upload" for="ePhoto">+ Add photos</label>
+          <input id="ePhoto" type="file" accept="image/*" multiple class="sr-only">
+          <p class="muted small-note">Add up to 10 photos: front, back, details. The first one is the main photo. Use the arrows to reorder.</p>
         </div>
         <div class="e-fields">
           <h3 id="eTitle">Add a piece</h3>

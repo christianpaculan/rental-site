@@ -18,8 +18,10 @@
     const withId = d => ({ id: d.id, ...d.data() });
     const photoCache = new Map();
 
+    // A photo id is either a stored photo's id, or "url:images/x.jpg" for a file on the website.
     async function getPhoto(id) {
       if (!id) return null;
+      if (String(id).startsWith('url:')) return String(id).slice(4);
       if (!photoCache.has(id)) {
         photoCache.set(id, fs.collection('photos').doc(id).get()
           .then(d => (d.exists ? d.data().data : null))
@@ -27,10 +29,19 @@
       }
       return photoCache.get(id);
     }
-    // product.photo_url = the picture to show (stored photo, or a file path like images/x.jpg)
+    // Every piece gets photo_ids: a list in display order (first = main photo).
+    // Older pieces with a single photo_id or photo_url are read the same way.
+    function photoIdsOf(r) {
+      if (Array.isArray(r.photo_ids)) return r.photo_ids.filter(Boolean);
+      if (r.photo_id) return [r.photo_id];
+      if (r.photo_url && !String(r.photo_url).startsWith('data:')) return ['url:' + r.photo_url];
+      return [];
+    }
+    // Only the main photo is loaded for lists; the others load when a piece is opened.
     async function withPhotos(rows) {
       await Promise.all(rows.map(async r => {
-        if (r.photo_id) r.photo_url = (await getPhoto(r.photo_id)) || r.photo_url || null;
+        r.photo_ids = photoIdsOf(r);
+        r.photo_url = r.photo_ids.length ? await getPhoto(r.photo_ids[0]) : null;
       }));
       return rows;
     }
@@ -52,8 +63,11 @@
       },
       async saveProduct(id, row) {
         const data = clean(row);
-        // never store the big picture inside the product itself
-        if (data.photo_id) delete data.photo_url;
+        // photos live in their own documents; the piece keeps only their ids
+        if (Array.isArray(data.photo_ids)) {
+          data.photo_id = data.photo_ids.find(x => !String(x).startsWith('url:')) || null;
+          data.photo_url = null;
+        } else if (data.photo_id) delete data.photo_url;
         if (id) { await fs.collection('products').doc(id).set(data, { merge: true }); }
         else { data.created_at = now(); id = (await fs.collection('products').add(data)).id; }
         const d = await fs.collection('products').doc(id).get();
@@ -71,6 +85,7 @@
       },
       deletePhoto: id => id ? fs.collection('photos').doc(id).delete() : Promise.resolve(),
       getPhoto,
+      photoIdsOf,
 
       // ----- shop settings -----
       async getSettings() {
@@ -142,6 +157,7 @@
       sizes: r.sizes || '',
       price: r.price == null || r.price === '' ? null : Number(r.price),
       photo: r.photo_url || '',
+      photoIds: Array.isArray(r.photo_ids) ? r.photo_ids : [],
       color: r.color || '#e6cfa4',
       tie: r.kind === 'Suits' ? '#cea53c' : undefined,
       bg: r.bg || '#f7efdc',

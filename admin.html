@@ -67,6 +67,7 @@
       <nav class="a-tabs wrap" role="tablist">
         <button type="button" role="tab" class="a-tab" data-tab="pieces" aria-selected="true">Pieces <span class="a-count" id="cPieces">0</span></button>
         <button type="button" role="tab" class="a-tab" data-tab="requests" aria-selected="false">Fitting requests <span class="a-count a-new" id="cNew" hidden>0</span></button>
+        <button type="button" role="tab" class="a-tab" data-tab="albums" aria-selected="false">Album <span class="a-count" id="cAlbums">0</span></button>
         <button type="button" role="tab" class="a-tab" data-tab="shop" aria-selected="false">Shop info</button>
       </nav>
     </header>
@@ -105,6 +106,18 @@
           </select>
         </div>
         <div id="reqList" class="r-list"></div>
+      </section>
+
+      <!-- Albums -->
+      <section id="tab-albums" class="a-panel" hidden>
+        <div class="a-head">
+          <div>
+            <h2>Album</h2>
+            <p class="muted">Photo albums shown in the website's Album section: contestants, casual wear, ball gowns and more.</p>
+          </div>
+          <button type="button" class="btn btn-gold" id="addAlbum">+ New album</button>
+        </div>
+        <div id="albumList" class="al-list"></div>
       </section>
 
       <!-- Shop info -->
@@ -203,6 +216,34 @@
             <button type="button" class="a-link danger" id="eDelete" hidden>Delete this piece</button>
             <button type="submit" class="btn btn-gold" id="eSave">Save piece</button>
           </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============ Album editor ============ -->
+  <dialog id="albumEditor" class="quick editor al-editor" aria-labelledby="aTitle">
+    <form id="albumForm" novalidate>
+      <button type="button" class="close" id="aClose" aria-label="Close">×</button>
+      <div class="al-ed">
+        <h3 id="aTitle">New album</h3>
+        <div class="field-row">
+          <div class="field"><label for="aName">Album name</label><input id="aName" maxlength="60" required placeholder="e.g. Vietnam ballgown"></div>
+          <div class="field"><label for="aOrder">Order <span class="opt">(smaller first)</span></label><input id="aOrder" type="number" step="1" value="100"></div>
+        </div>
+        <div class="field"><label for="aDesc">Description <span class="opt">(optional)</span></label><input id="aDesc" maxlength="200" placeholder="A short line shown above the photos"></div>
+        <label class="check"><input type="checkbox" id="aVisible" checked> Show on website</label>
+        <div class="al-photos-head">
+          <strong id="aCount">No photos yet</strong>
+          <label class="btn btn-ghost btn-sm e-upload" for="aPhotos">+ Add photos</label>
+          <input id="aPhotos" type="file" accept="image/*" multiple class="sr-only">
+        </div>
+        <div id="aGrid" class="al-grid"></div>
+        <p class="muted small-note">The first photo is the album cover. Add a caption under each photo (e.g. the contestant's name and pageant), and use the arrows to reorder.</p>
+        <p class="form-error" id="aError" role="alert" hidden></p>
+        <div class="e-actions">
+          <button type="button" class="a-link danger" id="aDelete" hidden>Delete this album</button>
+          <button type="submit" class="btn btn-gold" id="aSave">Save album</button>
         </div>
       </div>
     </form>

@@ -137,3 +137,29 @@ legend { font: 500 11px var(--sans); letter-spacing: .2em; text-transform: upper
 .e-tools button:disabled { opacity: .4; cursor: default; }
 .e-tools button.danger { color: var(--red); }
 .p-count { font-size: 12px; color: var(--muted); }
+
+/* Albums */
+.al-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.al-card { background: var(--white); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+.al-card.is-hidden { opacity: .6; }
+.al-cover { aspect-ratio: 4 / 3; background: var(--champagne); display: grid; place-items: center; color: var(--muted); font-size: 14px; overflow: hidden; }
+.al-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.al-body { padding: 14px 16px 16px; display: grid; gap: 4px; }
+.al-name { font: 500 22px/1.2 var(--serif); }
+.al-meta { font-size: 13px; color: var(--muted); }
+.al-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.al-editor { width: min(1000px, calc(100vw - 24px)); }
+.al-ed { padding: clamp(22px, 3vw, 34px); display: grid; gap: 16px; }
+.al-ed h3 { font: 400 32px/1.1 var(--serif); padding-right: 40px; }
+.al-photos-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.al-grid:empty { display: none; }
+.al-item { display: grid; gap: 6px; }
+.al-pic { position: relative; aspect-ratio: 4 / 5; border-radius: 2px; overflow: hidden; background: var(--champagne); }
+.al-pic img { width: 100%; height: 100%; object-fit: cover; }
+.al-pic .cover { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(26, 22, 18, .78); color: #f0d47a; font: 500 9px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; padding: 5px 0; text-align: center; }
+.al-item input { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--wall); min-height: 40px; width: 100%; }
+.al-tools { display: flex; gap: 4px; }
+.al-tools button { flex: 1; min-height: 34px; border: 1px solid var(--line); background: var(--white); border-radius: 2px; font-size: 13px; color: var(--ink); padding: 0; }
+.al-tools button:disabled { opacity: .35; cursor: default; }
+.al-tools button.danger { color: var(--red); }

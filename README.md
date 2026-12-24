@@ -42,6 +42,9 @@ Sign in at `admin.html` with the owner's email and password.
   *Booked/Available* shows a "Booked this week" tag. Empty price = "Price on request".
 - **Fitting requests**: every "Book a fitting" form from the website lands here.
   Set each to New → Confirmed → Done. Tap the phone number to call.
+- **Album**: photo albums for the website's Album section (e.g. Contestants, Casual wear,
+  Vietnam ballgown, Filipiniana dress). Upload many photos at once, add a caption to each,
+  reorder them, and hide or delete albums. The first photo is the album cover.
 - **Shop info**: announcement strip, main photo and caption, pageant credits, address,
   hours, phone and social links.
 - **Backup** (bottom of Shop info): **Download backup** saves everything, photos included, as

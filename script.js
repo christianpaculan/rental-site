@@ -388,9 +388,96 @@ async function loadLive() {
   renderGrid(); renderList();
 }
 
+// ===== Album =====
+const ALBUM_PAGE = 24;
+const album = { list: [], active: 0, shown: ALBUM_PAGE, lb: [] };
+const lbTrack = () => $('lbTrack');
+
+async function loadAlbums() {
+  const db = window.getDB && window.getDB();
+  if (!db) return;
+  try {
+    album.list = (await db.getAlbums()).filter(a => a.visible !== false && a.items.length)
+      .sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100));
+  } catch (err) { console.warn('Could not load albums', err); return; }
+  if (!album.list.length) return;
+  $('album').hidden = false;
+  renderAlbumTabs(); renderAlbum();
+}
+function renderAlbumTabs() {
+  $('albumTabs').innerHTML = album.list.map((a, i) =>
+    `<button type="button" role="tab" class="album-tab" data-album="${i}" aria-selected="${i === album.active}">${esc(a.title)}<span>${a.items.length}</span></button>`).join('');
+}
+function renderAlbum() {
+  const db = window.getDB();
+  const a = album.list[album.active];
+  $('albumDesc').textContent = a.description || '';
+  const items = a.items.slice(0, album.shown);
+  $('albumGrid').innerHTML = items.map((it, i) => `
+    <button type="button" class="ph" data-ph="${i}" style="animation-delay:${Math.min(i, 10) * 30}ms" aria-label="${esc(it.caption || a.title + ', photo ' + (i + 1))}">
+      <img alt="" data-src-id="${esc(it.thumb_id || it.photo_id)}">
+      ${it.caption ? `<span class="cap">${esc(it.caption)}</span>` : ''}
+    </button>`).join('');
+  $('albumMore').hidden = a.items.length <= album.shown;
+  // load previews in the background
+  $('albumGrid').querySelectorAll('img[data-src-id]').forEach(async img => {
+    const url = await db.getPhoto(img.dataset.srcId);
+    if (url) img.src = url;
+  });
+}
+$('albumTabs').addEventListener('click', e => {
+  const t = e.target.closest('[data-album]'); if (!t) return;
+  album.active = Number(t.dataset.album); album.shown = ALBUM_PAGE;
+  renderAlbumTabs(); renderAlbum();
+});
+$('albumMore').addEventListener('click', () => { album.shown += ALBUM_PAGE; renderAlbum(); });
+
+// Full-screen viewer
+function openLightbox(start) {
+  const db = window.getDB();
+  const a = album.list[album.active];
+  album.lb = a.items;
+  lbTrack().innerHTML = a.items.map((it, i) => `<div class="lb-slide"><span class="g-wait">Loading…</span></div>`).join('');
+  const d = $('lightbox');
+  if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  lbTrack().scrollLeft = start * lbTrack().clientWidth;
+  lbSync();
+  // load the full photo for the opened one first, then its neighbours, then the rest
+  const order = [...a.items.keys()].sort((x, y) => Math.abs(x - start) - Math.abs(y - start));
+  order.forEach(async i => {
+    const it = a.items[i];
+    const url = await db.getPhoto(it.photo_id) || await db.getPhoto(it.thumb_id);
+    const slide = lbTrack().children[i];
+    if (slide && url) slide.innerHTML = `<img src="${esc(url)}" alt="${esc(it.caption || a.title)}">`;
+  });
+  lbTrack().focus();
+}
+function lbIndex() { return Math.round(lbTrack().scrollLeft / Math.max(1, lbTrack().clientWidth)); }
+function lbGo(i) {
+  const n = album.lb.length; if (!n) return;
+  i = (i + n) % n;
+  lbTrack().scrollTo({ left: i * lbTrack().clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function lbSync() {
+  const i = lbIndex(), it = album.lb[i] || {};
+  $('lbCaption').textContent = it.caption || album.list[album.active]?.title || '';
+  $('lbCount').textContent = `${i + 1} / ${album.lb.length}`;
+}
+lbTrack().addEventListener('scroll', () => { clearTimeout(lbTrack()._t); lbTrack()._t = setTimeout(lbSync, 60); }, { passive: true });
+$('albumGrid').addEventListener('click', e => { const p = e.target.closest('[data-ph]'); if (p) openLightbox(Number(p.dataset.ph)); });
+$('lbPrev').addEventListener('click', () => lbGo(lbIndex() - 1));
+$('lbNext').addEventListener('click', () => lbGo(lbIndex() + 1));
+$('lbClose').addEventListener('click', () => $('lightbox').close());
+$('lightbox').addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); lbGo(lbIndex() + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); lbGo(lbIndex() - 1); }
+});
+addEventListener('resize', () => { if ($('lightbox').open) { const i = lbIndex(); lbTrack().scrollLeft = i * lbTrack().clientWidth; } });
+
 // Initial render
 state.saved = new Set(load());
 renderPills();
 renderGrid();
 renderList();
 loadLive();
+loadAlbums();

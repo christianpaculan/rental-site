@@ -100,6 +100,15 @@
         await fs.collection('settings').doc('shop').set(data, { merge: true });
       },
 
+      // ----- albums (stored in settings/albums; photos in the photos collection) -----
+      // Each album: { id, title, description, visible, items: [{ photo_id, thumb_id, caption }] }
+      async getAlbums() {
+        const d = await fs.collection('settings').doc('albums').get();
+        const list = d.exists && Array.isArray(d.data().albums) ? d.data().albums : [];
+        return list.map(a => ({ items: [], visible: true, description: '', ...a }));
+      },
+      saveAlbums: albums => fs.collection('settings').doc('albums').set({ albums, updated_at: now() }),
+
       // ----- fitting requests -----
       addBooking: row => fs.collection('bookings').add({ ...row, status: 'new', created_at: now() }),
       async listBookings() {

@@ -103,13 +103,13 @@
     const me = (db.currentUser()?.email || '').toLowerCase();
     if (owner && me !== owner) { toast('This account is not the owner account.'); db.signOut(); return; }
     show('appView');
-    loadPieces(); loadRequests(); loadShop();
+    loadPieces(); loadRequests(); loadShop(); loadAlbums();
   }
 
   // ---------- tabs ----------
   document.querySelectorAll('.a-tab').forEach(tab => tab.addEventListener('click', () => {
     document.querySelectorAll('.a-tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-    for (const name of ['pieces', 'requests', 'shop']) $('tab-' + name).hidden = name !== tab.dataset.tab;
+    for (const name of ['pieces', 'requests', 'albums', 'shop']) $('tab-' + name).hidden = name !== tab.dataset.tab;
     if (tab.dataset.tab === 'requests') loadRequests();
   }));
 
@@ -391,6 +391,165 @@
     finally { busy(btn, false); }
   });
 
+  // ---------- albums ----------
+  const STARTER_ALBUMS = ['Contestants', 'Casual wear', 'Vietnam ballgown', 'Filipiniana dress'];
+  let albums = [];
+  let albumEditing = null;   // index in albums, or -1 for new
+  let albumItems = [];       // [{ photo_id, thumb_id, caption, thumb (url to show), data, thumbData }]
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const isStored = id => id && !String(id).startsWith('url:');
+
+  async function loadAlbums() {
+    try { albums = await db.getAlbums(); }
+    catch (err) { $('albumList').innerHTML = `<p class="empty-box">Could not load albums: ${esc(err.message)}</p>`; return; }
+    renderAlbums();
+  }
+  function sortAlbums() { albums.sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100)); }
+  async function renderAlbums() {
+    $('cAlbums').textContent = albums.length;
+    if (!albums.length) {
+      $('albumList').innerHTML = `<div class="empty-box" style="grid-column:1/-1"><p>No albums yet.</p><p>Create albums like ${STARTER_ALBUMS.map(esc).join(', ')}.</p><button type="button" class="btn btn-ghost" id="addStarterAlbums">Create these 4 albums</button></div>`;
+      return;
+    }
+    sortAlbums();
+    $('albumList').innerHTML = albums.map((a, i) => `
+      <article class="al-card ${a.visible === false ? 'is-hidden' : ''}">
+        <div class="al-cover" data-cover="${i}">${a.items.length ? '' : 'No photos yet'}</div>
+        <div class="al-body">
+          <div class="al-name">${esc(a.title)}</div>
+          <div class="al-meta">${a.items.length} photo${a.items.length === 1 ? '' : 's'}${a.visible === false ? ' · Hidden' : ''}</div>
+          <div class="al-actions">
+            <button type="button" class="mini" data-al-edit="${i}">Edit / add photos</button>
+            <button type="button" class="mini ${a.visible === false ? '' : 'on'}" data-al-vis="${i}" aria-pressed="${a.visible !== false}">${a.visible === false ? 'Hidden' : 'Shown'}</button>
+          </div>
+        </div>
+      </article>`).join('');
+    // covers: load each album's first photo preview
+    albums.forEach(async (a, i) => {
+      const it = a.items[0]; if (!it) return;
+      const url = await db.getPhoto(it.thumb_id || it.photo_id);
+      const box = document.querySelector(`[data-cover="${i}"]`);
+      if (box && url) box.innerHTML = `<img src="${esc(url)}" alt="">`;
+    });
+  }
+  $('albumList').addEventListener('click', async e => {
+    if (e.target.closest('#addStarterAlbums')) {
+      albums = STARTER_ALBUMS.map((title, i) => ({ id: newId(), title, description: '', visible: true, sort_order: (i + 1) * 10, items: [] }));
+      try { await db.saveAlbums(albums); toast('4 albums created — now add photos'); renderAlbums(); }
+      catch (err) { toast('Could not create albums: ' + err.message); albums = []; }
+      return;
+    }
+    const ed = e.target.closest('[data-al-edit]');
+    if (ed) return openAlbum(Number(ed.dataset.alEdit));
+    const vis = e.target.closest('[data-al-vis]');
+    if (vis) {
+      const a = albums[Number(vis.dataset.alVis)];
+      a.visible = a.visible === false;
+      try { await db.saveAlbums(albums); toast(a.visible ? 'Album shown on the website' : 'Album hidden from the website'); }
+      catch (err) { a.visible = !a.visible; toast('Could not save: ' + err.message); }
+      renderAlbums();
+    }
+  });
+  $('addAlbum').addEventListener('click', () => openAlbum(-1));
+  $('aClose').addEventListener('click', () => $('albumEditor').close());
+
+  function openAlbum(i) {
+    albumEditing = i;
+    const a = i >= 0 ? albums[i] : { title: '', description: '', visible: true, sort_order: (albums.length + 1) * 10, items: [] };
+    $('aTitle').textContent = i >= 0 ? 'Edit album' : 'New album';
+    $('aName').value = a.title; $('aDesc').value = a.description || '';
+    $('aVisible').checked = a.visible !== false; $('aOrder').value = a.sort_order ?? 100;
+    $('aDelete').hidden = i < 0; $('aError').hidden = true;
+    albumItems = a.items.map(it => ({ ...it, thumb: null }));
+    renderAlbumGrid();
+    $('albumEditor').showModal();
+    albumItems.forEach(async it => { it.thumb = await db.getPhoto(it.thumb_id || it.photo_id); renderAlbumGrid(); });
+  }
+  function renderAlbumGrid() {
+    const n = albumItems.length;
+    $('aCount').textContent = n ? `${n} photo${n === 1 ? '' : 's'}` : 'No photos yet';
+    $('aGrid').innerHTML = albumItems.map((it, i) => `
+      <div class="al-item">
+        <div class="al-pic">${it.thumb ? `<img src="${esc(it.thumb)}" alt="">` : ''}${i === 0 ? '<span class="cover">Cover</span>' : ''}</div>
+        <input type="text" data-cap="${i}" value="${esc(it.caption || '')}" maxlength="120" placeholder="Caption (optional)" aria-label="Caption for photo ${i + 1}">
+        <div class="al-tools">
+          <button type="button" data-amove="${i}:-1" ${i === 0 ? 'disabled' : ''} aria-label="Move photo ${i + 1} left">◀</button>
+          <button type="button" data-amove="${i}:1" ${i === n - 1 ? 'disabled' : ''} aria-label="Move photo ${i + 1} right">▶</button>
+          <button type="button" class="danger" data-adel="${i}" aria-label="Remove photo ${i + 1}">Remove</button>
+        </div>
+      </div>`).join('');
+  }
+  $('aGrid').addEventListener('input', e => { const c = e.target.closest('[data-cap]'); if (c) albumItems[Number(c.dataset.cap)].caption = c.value; });
+  $('aGrid').addEventListener('click', e => {
+    const mv = e.target.closest('[data-amove]');
+    if (mv) {
+      const [i, d] = mv.dataset.amove.split(':').map(Number), j = i + d;
+      if (j < 0 || j >= albumItems.length) return;
+      [albumItems[i], albumItems[j]] = [albumItems[j], albumItems[i]]; return renderAlbumGrid();
+    }
+    const del = e.target.closest('[data-adel]');
+    if (del) { albumItems.splice(Number(del.dataset.adel), 1); renderAlbumGrid(); }
+  });
+  $('aPhotos').addEventListener('change', async () => {
+    const files = [...$('aPhotos').files]; $('aPhotos').value = '';
+    if (!files.length) return;
+    toast(`Preparing ${files.length} photo${files.length === 1 ? '' : 's'}…`);
+    for (const f of files) {
+      try {
+        const data = await resizeImage(f, 1600);
+        const thumbData = await resizeImage(f, 520);
+        albumItems.push({ caption: '', data, thumbData, thumb: thumbData });
+        renderAlbumGrid();
+      } catch (err) { toast(err.message); }
+    }
+  });
+  $('albumForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = $('aName').value.trim();
+    if (!title) { $('aError').textContent = 'Please give the album a name.'; $('aError').hidden = false; $('aName').focus(); return; }
+    const btn = $('aSave');
+    const before = albumEditing >= 0 ? albums[albumEditing].items : [];
+    try {
+      const total = albumItems.filter(it => it.data).length; let n = 0;
+      for (const it of albumItems) {
+        if (!it.data) continue;
+        busy(btn, true, `Uploading photo ${++n} of ${total}…`);
+        it.photo_id = await db.savePhoto(it.data);
+        it.thumb_id = await db.savePhoto(it.thumbData);
+        delete it.data; delete it.thumbData;
+      }
+      busy(btn, true, 'Saving…');
+      const album = {
+        id: albumEditing >= 0 ? albums[albumEditing].id : newId(),
+        title, description: $('aDesc').value.trim(), visible: $('aVisible').checked,
+        sort_order: Number($('aOrder').value) || 100,
+        items: albumItems.map(it => ({ photo_id: it.photo_id, thumb_id: it.thumb_id || null, caption: (it.caption || '').trim() })),
+      };
+      const next = albums.slice();
+      if (albumEditing >= 0) next[albumEditing] = album; else next.push(album);
+      await db.saveAlbums(next);
+      albums = next;
+      // remove photos that were taken out of the album
+      const keep = new Set(album.items.flatMap(it => [it.photo_id, it.thumb_id]));
+      before.flatMap(it => [it.photo_id, it.thumb_id]).filter(x => isStored(x) && !keep.has(x)).forEach(x => db.deletePhoto(x).catch(() => {}));
+      $('albumEditor').close(); renderAlbums();
+      toast('Album saved — live on the website');
+    } catch (err) {
+      $('aError').textContent = 'Could not save: ' + (err.message || err); $('aError').hidden = false;
+    } finally { busy(btn, false); }
+  });
+  $('aDelete').addEventListener('click', async () => {
+    const a = albums[albumEditing]; if (!a) return;
+    $('albumEditor').close();
+    if (!(await askConfirm(`Delete the “${a.title}” album?`, `Its ${a.items.length} photos will be removed from the website. This cannot be undone. (To take it down for a while, use “Hidden” instead.)`))) return;
+    const next = albums.filter(x => x !== a);
+    try {
+      await db.saveAlbums(next); albums = next;
+      a.items.flatMap(it => [it.photo_id, it.thumb_id]).filter(isStored).forEach(x => db.deletePhoto(x).catch(() => {}));
+      renderAlbums(); toast('Album deleted');
+    } catch (err) { toast('Could not delete: ' + err.message); }
+  });
+
   // ---------- backup & restore ----------
   $('bkDownload').addEventListener('click', async () => {
     const btn = $('bkDownload'); busy(btn, true, 'Preparing…');
@@ -417,7 +576,7 @@
     try {
       const total = await db.importAll(data, (n, t) => { $('bkStatus').textContent = `Restoring… ${n} of ${t}`; });
       $('bkStatus').textContent = `Restore finished: ${total} items put back.`;
-      loadPieces(); loadRequests(); loadShop();
+      loadPieces(); loadRequests(); loadShop(); loadAlbums();
     } catch (err) { $('bkStatus').textContent = 'Could not restore: ' + err.message; }
   });
 

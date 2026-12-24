@@ -26,6 +26,7 @@
       <nav class="links" id="links" aria-label="Main">
         <a href="#catalogue">Catalogue</a>
         <a href="#pageant">Pageant &amp; custom</a>
+        <a href="#album">Album</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQ</a>
         <a href="#book" class="btn btn-gold btn-sm nav-cta">Book a fitting</a>
@@ -156,6 +157,22 @@
       </div>
     </section>
 
+    <!-- Album -->
+    <section id="album" class="section album" hidden>
+      <div class="wrap">
+        <div class="sec-head album-head">
+          <div>
+            <p class="eyebrow">The album</p>
+            <h2>From the <em>atelier</em></h2>
+          </div>
+          <p class="muted album-desc" id="albumDesc"></p>
+        </div>
+        <div class="album-tabs" id="albumTabs" role="tablist" aria-label="Albums"></div>
+        <div class="album-grid" id="albumGrid"></div>
+        <div class="album-more"><button type="button" class="btn btn-ghost" id="albumMore" hidden>Show more photos</button></div>
+      </div>
+    </section>
+
     <!-- How it works -->
     <section id="how" class="section wrap">
       <div class="sec-head center">
@@ -247,6 +264,7 @@
         <ul class="f-links">
           <li><a href="#catalogue">Collection</a></li>
           <li><a href="#pageant">Pageant &amp; custom</a></li>
+          <li><a href="#album">Album</a></li>
           <li><a href="#how">How it works</a></li>
           <li><a href="#book">Book a fitting</a></li>
         </ul>
@@ -285,6 +303,17 @@
         <button type="button" class="btn btn-gold btn-block" id="qAdd">Add to list</button>
       </div>
     </div>
+  </dialog>
+
+  <!-- Album photo viewer -->
+  <dialog id="lightbox" class="lightbox" aria-label="Photo viewer">
+    <button type="button" class="close lb-close" id="lbClose" aria-label="Close">×</button>
+    <div class="lb-stage">
+      <div class="lb-track" id="lbTrack" tabindex="0"></div>
+      <button type="button" class="g-nav g-prev" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" class="ic"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="g-nav g-next" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24" class="ic"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="lb-bar"><span id="lbCaption"></span><span id="lbCount"></span></div>
   </dialog>
 
   <!-- Toast -->

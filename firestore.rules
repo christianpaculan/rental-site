@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// =====================================================================
+//  Christian Paculan Philippines — Firestore security rules
+//  Firebase console → Firestore Database → Rules → paste ALL of this →
+//  change owner@example.com to the owner's real email → Publish.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ★ Change this to the owner's email (the one used to sign in to admin.html)
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'christianpaculan4@gmail.com';
+    }
+
+    // Pieces: everyone sees visible pieces; only the owner sees hidden ones and edits.
+    match /products/{id} {
+      allow read: if resource.data.visible == true || isOwner();
+      allow write: if isOwner();
+    }
+
+    // Photos (stored as compressed images): everyone can view, only owner changes.
+    match /photos/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Shop info: everyone can view, only owner changes.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Fitting requests: visitors can only SEND one; only the owner can read or change them.
+    match /bookings/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'event_date', 'occasion', 'notes', 'items', 'status', 'created_at'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 120
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 5 && request.resource.data.phone.size() <= 40
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 1000
+        && request.resource.data.items is string && request.resource.data.items.size() <= 1000;
+      allow read, update, delete: if isOwner();
+    }
+  }
+}

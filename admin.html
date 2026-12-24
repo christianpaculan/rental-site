@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin — Christian Paculan Philippines</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+  <!-- ============ Setup needed ============ -->
+  <section id="setupView" class="center-view" hidden>
+    <div class="panel narrow">
+      <img src="images/logo-gold.png" alt="Christian Paculan Philippines" class="panel-logo" width="1400" height="524">
+      <h1>Connect the database</h1>
+      <p class="muted">The admin page needs Firebase (free) before it can save anything. Full steps are in <code>README.md</code>.</p>
+      <ol class="setup-steps">
+        <li>Create a free project at <strong>console.firebase.google.com</strong>.</li>
+        <li>Turn on <strong>Firestore Database</strong> and <strong>Authentication › Email/Password</strong>.</li>
+        <li>In <strong>Authentication › Users</strong>, add the owner's email and password.</li>
+        <li>In <strong>Firestore › Rules</strong>, paste <code>firestore.rules</code> with the owner's email, then <strong>Publish</strong>.</li>
+        <li>Add a Web app in <strong>Project settings</strong> and copy its config into <code>config.js</code>.</li>
+        <li>Refresh this page.</li>
+      </ol>
+      <a href="index.html" class="btn btn-ghost">Back to website</a>
+    </div>
+  </section>
+
+  <!-- ============ Login ============ -->
+  <section id="loginView" class="center-view" hidden>
+    <form class="panel narrow" id="loginForm" novalidate>
+      <img src="images/logo-gold.png" alt="Christian Paculan Philippines" class="panel-logo" width="1400" height="524">
+      <h1>Owner sign in</h1>
+      <div class="field">
+        <label for="lEmail">Email</label>
+        <input id="lEmail" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="lPass">Password</label>
+        <input id="lPass" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="form-error" id="loginError" role="alert" hidden></p>
+      <button type="submit" class="btn btn-gold btn-block" id="loginBtn">Sign in</button>
+      <a href="index.html" class="back-link">← Back to website</a>
+    </form>
+  </section>
+
+  <!-- ============ Admin app ============ -->
+  <div id="appView" hidden>
+    <header class="a-top">
+      <div class="a-top-inner">
+        <a href="index.html" class="brand" target="_blank" rel="noopener" aria-label="Open the website">
+          <img src="images/logo-gold.png" alt="Christian Paculan Philippines" class="logo" width="1400" height="524">
+        </a>
+        <span class="a-chip">Admin</span>
+        <div class="a-top-right">
+          <a href="index.html" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">View website</a>
+          <button type="button" class="btn btn-sm a-plain" id="signOut">Sign out</button>
+        </div>
+      </div>
+      <nav class="a-tabs wrap" role="tablist">
+        <button type="button" role="tab" class="a-tab" data-tab="pieces" aria-selected="true">Pieces <span class="a-count" id="cPieces">0</span></button>
+        <button type="button" role="tab" class="a-tab" data-tab="requests" aria-selected="false">Fitting requests <span class="a-count a-new" id="cNew" hidden>0</span></button>
+        <button type="button" role="tab" class="a-tab" data-tab="shop" aria-selected="false">Shop info</button>
+      </nav>
+    </header>
+
+    <main class="wrap a-main">
+      <!-- Pieces -->
+      <section id="tab-pieces" class="a-panel">
+        <div class="a-head">
+          <div>
+            <h2>Pieces</h2>
+            <p class="muted">Everything shown in the website's collection.</p>
+          </div>
+          <button type="button" class="btn btn-gold" id="addPiece">+ Add a piece</button>
+        </div>
+        <div class="toolbar">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input id="pSearch" type="search" placeholder="Search pieces" aria-label="Search pieces">
+          </label>
+          <select id="pKind" aria-label="Category filter">
+            <option value="">All categories</option><option>Gowns</option><option>Pageant</option><option>Suits</option><option>Barong</option>
+          </select>
+        </div>
+        <div id="pieceList" class="p-list"></div>
+      </section>
+
+      <!-- Requests -->
+      <section id="tab-requests" class="a-panel" hidden>
+        <div class="a-head">
+          <div>
+            <h2>Fitting requests</h2>
+            <p class="muted">Sent from the "Book a fitting" form on the website.</p>
+          </div>
+          <select id="rFilter" aria-label="Show requests">
+            <option value="open">New and confirmed</option><option value="new">New only</option><option value="done">Done</option><option value="all">All</option>
+          </select>
+        </div>
+        <div id="reqList" class="r-list"></div>
+      </section>
+
+      <!-- Shop info -->
+      <section id="tab-shop" class="a-panel" hidden>
+        <div class="a-head">
+          <div>
+            <h2>Shop info</h2>
+            <p class="muted">Text and photo shown around the website. Leave a box empty to keep the default.</p>
+          </div>
+        </div>
+        <form id="shopForm" class="panel s-form" novalidate>
+          <fieldset>
+            <legend>Top of the website</legend>
+            <div class="field"><label for="sAnnouncement">Announcement strip</label><input id="sAnnouncement" maxlength="160" placeholder="Free basic alterations on every rental · …"></div>
+            <div class="s-hero">
+              <div class="s-hero-pic"><img id="sHeroPreview" src="images/red-feather-gown-stage.jpg" alt="Main photo preview"></div>
+              <div class="s-hero-fields">
+                <div class="field"><label for="sHeroFile">Main photo</label><input id="sHeroFile" type="file" accept="image/*"><small class="muted">Tall photos (portrait) look best.</small></div>
+                <div class="field"><label for="sCapTitle">Photo caption — title</label><input id="sCapTitle" maxlength="80" placeholder="Red feather couture gown"></div>
+                <div class="field"><label for="sCapSub">Photo caption — line under it</label><input id="sCapSub" maxlength="80" placeholder="On the pageant stage"></div>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Pageant section</legend>
+            <div class="field"><label for="sCredits">Pageant credits</label><textarea id="sCredits" rows="3" maxlength="400" placeholder="e.g. Gowns worn at …"></textarea></div>
+          </fieldset>
+          <fieldset>
+            <legend>Contact (footer)</legend>
+            <div class="field-row">
+              <div class="field"><label for="sAddress">Address</label><input id="sAddress" maxlength="160"></div>
+              <div class="field"><label for="sHours">Opening hours</label><input id="sHours" maxlength="120" placeholder="Tue–Sun, 10am–7pm · by appointment"></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="sPhone">Mobile / Viber</label><input id="sPhone" maxlength="60"></div>
+              <div class="field"><label for="sSocial">Facebook &amp; Instagram</label><input id="sSocial" maxlength="120"></div>
+            </div>
+          </fieldset>
+          <div class="s-actions">
+            <button type="submit" class="btn btn-gold" id="saveShop">Save shop info</button>
+          </div>
+        </form>
+
+        <div class="panel s-form backup">
+          <h3>Backup</h3>
+          <p class="muted">Download a copy of everything — pieces, photos, shop info and fitting requests. Keep it on your computer or Google Drive. If anything ever goes wrong, restore it here.</p>
+          <div class="backup-actions">
+            <button type="button" class="btn btn-gold" id="bkDownload">Download backup</button>
+            <label class="btn btn-ghost" for="bkFile">Restore from backup…</label>
+            <input type="file" id="bkFile" accept=".json,application/json" class="sr-only">
+          </div>
+          <p class="muted" id="bkStatus" role="status"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ Piece editor ============ -->
+  <dialog id="editor" class="quick editor" aria-labelledby="eTitle">
+    <form id="pieceForm" novalidate>
+      <button type="button" class="close" id="eClose" aria-label="Close">×</button>
+      <div class="e-grid">
+        <div class="e-photo">
+          <div class="e-preview" id="ePreview"><span>No photo yet</span></div>
+          <label class="btn btn-ghost btn-sm e-upload" for="ePhoto">Choose photo</label>
+          <input id="ePhoto" type="file" accept="image/*" class="sr-only">
+          <button type="button" class="a-link" id="eRemovePhoto" hidden>Remove photo</button>
+          <p class="muted small-note">Photos are resized automatically. Portrait photos look best.</p>
+        </div>
+        <div class="e-fields">
+          <h3 id="eTitle">Add a piece</h3>
+          <div class="field"><label for="eName">Name</label><input id="eName" maxlength="80" required placeholder="e.g. Red feather couture gown"></div>
+          <div class="field-row">
+            <div class="field"><label for="eKind">Category</label>
+              <select id="eKind"><option>Gowns</option><option>Pageant</option><option>Suits</option><option>Barong</option></select></div>
+            <div class="field"><label for="eOcc">Occasion</label>
+              <select id="eOcc"><option>Wedding</option><option>Debut</option><option>Prom</option><option>Formal</option><option>Pageant</option></select></div>
+          </div>
+          <div class="field"><label for="eDesc">Description</label><textarea id="eDesc" rows="3" maxlength="300" placeholder="Fabric, details, what's included"></textarea></div>
+          <div class="field-row">
+            <div class="field"><label for="eSizes">Sizes</label><input id="eSizes" maxlength="40" placeholder="XS–L"></div>
+            <div class="field"><label for="ePrice">Price for 3 days (₱)</label><input id="ePrice" type="number" min="0" step="50" inputmode="numeric" placeholder="Empty = price on request"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="eColor">Main colour</label><input id="eColor" type="color" value="#e6cfa4"></div>
+            <div class="field"><label for="eBg">Card background</label><input id="eBg" type="color" value="#f7efdc"></div>
+          </div>
+          <div class="checks-row">
+            <label class="check"><input type="checkbox" id="eVisible" checked> Show on website</label>
+            <label class="check"><input type="checkbox" id="eFeatured"> Featured (shown first)</label>
+            <label class="check"><input type="checkbox" id="eBooked"> Booked this week</label>
+          </div>
+          <div class="field"><label for="eOrder">Order <span class="opt">(smaller numbers show first)</span></label><input id="eOrder" type="number" step="1" value="100"></div>
+          <p class="form-error" id="eError" role="alert" hidden></p>
+          <div class="e-actions">
+            <button type="button" class="a-link danger" id="eDelete" hidden>Delete this piece</button>
+            <button type="submit" class="btn btn-gold" id="eSave">Save piece</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm dialog -->
+  <dialog id="confirmBox" class="quick confirm" aria-labelledby="cTitle">
+    <div class="c-body">
+      <h3 id="cTitle">Delete?</h3>
+      <p id="cText" class="muted"></p>
+      <div class="c-actions">
+        <button type="button" class="btn btn-ghost" id="cNo">Cancel</button>
+        <button type="button" class="btn btn-danger" id="cYes">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="config.js"></script>
+  <script src="db.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

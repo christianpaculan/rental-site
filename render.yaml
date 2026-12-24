@@ -1,0 +1,12 @@
+# Render Blueprint — deploys this folder as a free static site.
+# On Render: New + → Blueprint → pick your GitHub repo. Render reads this file.
+services:
+  - type: web
+    name: gown-suit-rental
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
